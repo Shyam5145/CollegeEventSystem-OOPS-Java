@@ -1,7 +1,104 @@
 # College Event & Club Management System
 
+![Java 11+](https://img.shields.io/badge/Java-11%2B-E76F00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Java Swing](https://img.shields.io/badge/Java_Swing-GUI-2563EB?style=for-the-badge)
+![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![JDBC](https://img.shields.io/badge/JDBC-Connectivity-9333EA?style=for-the-badge)
+![OOPS](https://img.shields.io/badge/OOPS-Concepts-15803D?style=for-the-badge)
+![Multithreading](https://img.shields.io/badge/Multithreading-Concurrency-4B5563?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Tests-45_passed-16A34A?style=for-the-badge)
+
 A Java-based College Event & Club Management System built using Object-Oriented Programming (OOP) principles, Java Swing, JDBC and SQLite. The application provides role-based dashboards for administrators, club coordinators and students to manage college events, clubs, registrations, attendance and announcements.
 Needs **JDK 11 or newer**. One library: the SQLite JDBC driver in `lib/` (already included).
+
+## Table of Contents
+
+- [Features](#features)
+- [Application Screenshots](#application-screenshots)
+- [Getting Started](#getting-started)
+- [Run Options](#run-it)
+- [Project Structure](#project-structure)
+- [OOPS Syllabus Map](#syllabus-map-show-this-to-your-examiner)
+- [Object Lifecycle & Garbage Collection](#object-lifecycle-and-garbage-collection)
+- [5-Minute Demo Script](#5-minute-demo-script)
+- [Likely Viva Questions](#likely-viva-questions)
+- [Known Limitations](#known-limitations-good-future-scope-points)
+- [Swing GUI](#swing-gui-package-gui)
+- [Database & JDBC](#database--jdbc-package-db-servicesjdbcdatamanager)
+- [Testing](#testing-folder-test-junit-5)
+- [About This Project](#about-this-project)
+
+## Features
+
+| Administrator | Coordinator | Student |
+|---|---|---|
+| Manage clubs (create, edit, delete) | Manage club events (create, edit, change capacity) | Discover and search events by keyword and category |
+| Approve or reject club requests | Manage participants | Register for events |
+| Manage users (add coordinators, view students) | Mark attendance (present / absent) | Join waiting lists when an event is full |
+| Generate activity reports and run SQL queries | Post announcements to club members | Cancel registrations |
+| Undo the last operation | Manage club activities and request new clubs | Rate completed events (1 to 5 stars) |
+
+**Highlights**
+- **Automatic waiting-list promotion:** when a student cancels, the first student in the queue gets the seat and is notified.
+- **Persistent database storage:** all data is saved in SQLite through JDBC, inside one transaction, with a plain-text backup.
+- **Multithreading:** notifications are delivered by a background thread, seat booking is `synchronized` so two students can never take the same last seat, and the GUI stays responsive with `SwingWorker`.
+- **Exception handling:** 9 custom exceptions (for example `EventFullException`, `DuplicateRegistrationException`) are shown to the user as clear error dialogs.
+- **Role-based access:** each user sees only the screens and actions their role allows.
+
+## Application screenshots
+
+### Login screen
+![Login screen](screenshots/login.png)
+
+### Administrator dashboard
+![Administrator dashboard](screenshots/admin.png)
+
+### Student dashboard
+![Student dashboard](screenshots/student.png)
+
+### Coordinator dashboard
+![Coordinator dashboard](screenshots/coordinator.png)
+
+### Event registration
+![Event registration](screenshots/event-registration.png)
+
+### Club management
+![Club management](screenshots/clubs.png)
+
+### SQL reports (JDBC queries)
+![SQL reports](screenshots/sql-reports.png)
+
+### Multithreading demonstration
+10 student threads race for 3 seats; `synchronized` registration lets exactly 3 succeed.
+![Multithreading demonstration](screenshots/multithreading.png)
+
+## Getting Started
+
+### Prerequisites
+
+- Java Development Kit (JDK) 11 or newer
+- Git
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/Shyam5145/CollegeEventSystem-OOPS-Java.git
+cd CollegeEventSystem-OOPS-Java
+```
+
+### Run the Application
+
+Windows:
+
+```powershell
+.\run.bat
+```
+
+Linux / macOS:
+
+```bash
+sh run.sh
+```
 
 ## Run it
 | System | Command |
@@ -22,24 +119,37 @@ In IntelliJ or Eclipse: mark `src` as the source folder, add `lib/sqlite-jdbc-3.
 
 Delete the `data` folder to start again. (Deleting only `data/college.db` re-imports the text files.)
 
-## Structure
+## Project structure
 ```
-src/
-  main/        Main, Dashboard (abstract), Admin/Coordinator/StudentDashboard
-  models/      User, Student, Staff, ClubCoordinator, Administrator, Club, Event,
-               Registration, Announcement, 4 enums
-  services/    CampusService (rules), DataManager (save/load), NotificationDispatcher,
-               RegistrationTask, ConcurrencyDemo, UndoAction
-  interfaces/  Identifiable, Manageable, Registrable, Notifiable
-  exceptions/  AppException and its subclasses
-  utilities/   Repository<T>, Pair<K,V>, StringUtils, FileStore, ConsoleInput
-  db/          DatabaseManager (JDBC connection + tables), Dao<T,K> interface,
-               UserDAO, ClubDAO, EventDAO, RegistrationDAO, AnnouncementDAO, NoticeDAO,
-               ReportQueries (SQL reports)
-  services/JdbcDataManager  saves/loads through the DAOs (extends DataManager)
-lib/          sqlite-jdbc driver
-sql/          schema.sql
+CollegeEventSystem/
+├── src/
+│   ├── gui/          Swing user interface: MainFrame, AppShell, 15 pages, DataTable, dialogs
+│   │                 (GuiMain = entry point)
+│   ├── main/         Console application: Main, Dashboard (abstract),
+│   │                 Admin/Coordinator/StudentDashboard
+│   ├── models/       Entity classes: User, Student, Staff, ClubCoordinator, Administrator,
+│   │                 Club, Event, Registration, Announcement, 4 enums
+│   ├── services/     Business logic: CampusService (rules), DataManager + JdbcDataManager
+│   │                 (save/load), NotificationDispatcher, RegistrationTask, ConcurrencyDemo
+│   ├── db/           Database and DAO classes: DatabaseManager (JDBC connection + tables),
+│   │                 Dao<T,K>, UserDAO, ClubDAO, EventDAO, RegistrationDAO,
+│   │                 AnnouncementDAO, NoticeDAO, ReportQueries
+│   ├── interfaces/   OOP interfaces: Identifiable, Manageable, Registrable, Notifiable
+│   ├── exceptions/   Custom exceptions: AppException and its 8 subclasses
+│   └── utilities/    Helper classes: Repository<T>, Pair<K,V>, StringUtils, FileStore, ConsoleInput
+├── test/             JUnit 5 tests (45), one class per module
+├── lib/              sqlite-jdbc driver (JDBC) and JUnit 5 (tests)
+├── sql/              Database schema: schema.sql
+├── screenshots/      Application screenshots used in this README
+├── .vscode/          VS Code run configurations and library setup
+├── run.bat           Build and run on Windows
+├── run.sh            Build and run on Linux / macOS
+├── run-tests.bat / run-tests.sh   Run all tests
+├── .gitignore
+└── README.md
 ```
+`data/` (the SQLite database and text backups) and `out/` (compiled classes) are created when the
+app runs and are not stored in the repository.
 
 ```
 User (abstract)                      AppException
@@ -78,7 +188,7 @@ Club  implements Manageable
 | Abstract classes | `User`, `Staff`, `Dashboard` |
 | Dynamic method dispatch | `Dashboard.run()` calls `menu()` and `handle()` of the real subclass |
 | final class / final method | `Administrator` / `User.getId()`, `Dashboard.run()` |
-| Packages and imports | the six folders under `src` |
+| Packages and imports | the eight packages under `src` (gui, main, models, services, db, interfaces, exceptions, utilities) |
 | default, static, private interface methods | `Manageable` (all three), `Notifiable`, `Registrable` |
 
 ### Unit 3: Exceptions and strings
@@ -150,8 +260,11 @@ becomes **eligible** for garbage collection. The JVM decides when to reclaim it.
 - **Does thread priority guarantee order?** No, it is only a hint to the scheduler.
 
 ## Known limitations (good "future scope" points)
-- SQLite is single-user; a shared server database (MySQL) would be needed for many PCs.
-- Passwords are visible while typed and use salted SHA-256, not a slow password hash.
+- SQLite allows many connections and concurrent readers, but only one writer at a time, and the
+  database file lives on one PC. A server database (such as MySQL) would suit many users on many PCs.
+- In the console version, passwords are visible while typed (it reads input with `Scanner`); the
+  Swing GUI hides them with `JPasswordField`. Passwords are stored as salted SHA-256 hashes, not a
+  slow password hash such as bcrypt.
 - One running copy at a time (the database saves every change as one transaction).
 - Undo covers the admin's club and event create, update, delete and club approval, until logout.
 - Event fees are recorded and totalled, not collected.
@@ -162,7 +275,7 @@ Run `run.bat` (Windows) or `./run.sh` to open the GUI. `--console` starts the or
 Demo logins are the same as above (A001/admin123, C001/coord123, S001/stud123).
 
 The GUI reuses `CampusService`, `DataManager`, the models and the exceptions. Only one backend change: a read-only `announcements()` getter in `CampusService`.
-All backend calls go through `gui.Async` (a `SwingWorker` that locks, runs the call off the EDT, then saves), so the window never freezes. Custom exceptions are shown as dialogs by `gui.Messages`.
+All backend calls go through `gui.Async` (a `SwingWorker` that locks, runs the call off the EDT, then saves), so the window stays responsive while data is loaded and saved. Custom exceptions are shown as dialogs by `gui.Messages`.
 
 ## Database & JDBC (package `db`, `services.JdbcDataManager`)
 
@@ -197,22 +310,41 @@ How it works:
 
 Viva questions:
 - **Why PreparedStatement and not Statement?** It is compiled once, and the `?` values are
-  sent separately, so user input can never change the SQL (no SQL injection).
+  sent separately as parameters, so a typed value is treated as data and cannot change the SQL
+  command. This protects parameter values against SQL injection.
 - **Why a transaction?** A save touches many tables. If one statement fails, `rollback()` undoes the
   rest, so the database is never half-saved.
 - **Why is a college-wide event's `club_id` NULL?** "COLLEGE" is not a row in `clubs`, so storing it
   would break the foreign key. NULL means "no club".
 
-## Test results (module testing, JUnit 5)
+## Testing (folder `test`, JUnit 5)
 
-45 automated tests were run against the project; all passed. Each test used its own temporary folder.
+The `test` folder holds 45 automated JUnit 5 tests. To run them and reproduce the results:
 
-| Module tested | What it checks | Tests |
+| System | Command |
+|---|---|
+| Windows | `run-tests.bat` |
+| Linux / macOS | `sh run-tests.sh` |
+| VS Code | open the Testing panel (flask icon) and press Run All |
+
+JUnit is included in `lib/junit-platform-console-standalone-1.10.2.jar`, so nothing has to be installed.
+Each test uses its own temporary folder, so your `data` folder is never touched. The script prints
+every test and a summary ending in `45 tests successful`.
+
+| Test class | What it checks | Tests |
 |---|---|---|
-| StringUtils | email validation, title case, announcement format, password hashing, encode/decode | 6 |
-| Repository / Pair | generic repository: add, find, remove, duplicate IDs, next ID; Pair as a map key | 6 |
-| Event | seats, full event, duplicates, waiting-list order, ratings, 10 threads racing for 3 seats | 6 |
-| CampusService | login, sign-up validation, registration, waiting-list promotion, rating rules, permissions, undo | 14 |
-| DAO classes (JDBC) | CRUD in every DAO, primary key, foreign key, CHECK constraint, ON DELETE CASCADE | 9 |
-| JdbcDataManager | integration: changes are saved to SQLite and loaded back correctly | 5 |
+| `utilities.StringUtilsTest` | email validation, title case, announcement format, password hashing, encode/decode | 6 |
+| `utilities.RepositoryTest` | generic repository: add, find, remove, duplicate IDs, next ID; Pair as a map key | 6 |
+| `models.EventTest` | seats, full event, duplicates, waiting-list order, ratings, 10 threads racing for 3 seats | 6 |
+| `services.CampusServiceTest` | login, sign-up validation, registration, waiting-list promotion, rating rules, permissions, undo | 14 |
+| `db.DaoTest` | CRUD in every DAO, primary key, foreign key, CHECK constraint, ON DELETE CASCADE | 9 |
+| `services.JdbcDataManagerTest` | integration: changes are saved to SQLite and loaded back correctly | 5 |
 | **Total** | | **45, all passing** |
+
+## About This Project
+
+This project was developed as part of an Object-Oriented Programming (OOPS) academic project to
+demonstrate the practical application of Java programming, GUI development, multithreading,
+collections, exception handling and database integration.
+
+The included credentials and sample records are intended for demonstration purposes only.
