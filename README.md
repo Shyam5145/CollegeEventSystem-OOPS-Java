@@ -1,6 +1,6 @@
 # College Event & Club Management System
 
-A console Java application for clubs, events, registrations, participation and announcements.
+A Java-based College Event & Club Management System built using Object-Oriented Programming (OOP) principles, Java Swing, JDBC and SQLite. The application provides role-based dashboards for administrators, club coordinators and students to manage college events, clubs, registrations, attendance and announcements.
 Needs **JDK 11 or newer**. One library: the SQLite JDBC driver in `lib/` (already included).
 
 ## Run it
