@@ -1,0 +1,24 @@
+# Compiled classes (rebuilt by run.bat / run.sh every time)
+out/
+out-test/
+*.class
+
+# Runtime data: the database and text files are created on first run.
+# Kept out of GitHub because they hold real users' names, emails and password hashes.
+data/
+*.db
+
+# Temporary files
+*.tmp
+*.log
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.iml
+
+# Environment and credentials
+.env
+.env.*

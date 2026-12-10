@@ -1,0 +1,20 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "College Event System (GUI)",
+            "request": "launch",
+            "mainClass": "gui.GuiMain",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "type": "java",
+            "name": "College Event System (console)",
+            "request": "launch",
+            "mainClass": "main.Main",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        }
+    ]
+}
